@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "qro_reparto"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

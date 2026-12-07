@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "qro_reparto",
+        "reparto_assistant"
+      ],
+      "front_man": "reparto_assistant",
+      "network": "qro_reparto",
+      "url": "qro_reparto"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

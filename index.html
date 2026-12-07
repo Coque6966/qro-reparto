@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QroReparto — Reparto exprés en Querétaro</title>
+<meta name="description" content="Mensajería local en Querétaro. Cotiza tu entrega por colonia y reserva en minutos. Sitio de demostración.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="cabecera">
+  <div class="marca">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#8A3B12"/><path d="M20 34l8 8 16-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>QroReparto</h1>
+      <p class="subtitulo" data-i18n="tagline">Reparto exprés en Querétaro.</p>
+    </div>
+  </div>
+  <div class="cabecera-acciones">
+    <div class="idioma" role="group" aria-label="Idioma / Language">
+      <button type="button" id="lang-es" aria-pressed="true">ES</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+    <a href="#cotizador" data-i18n="cotizador">Cotiza tu entrega</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="hero-frase" data-i18n="hero">Cotiza tu entrega por colonia y reserva en minutos. Bicicleta y moto, del mercado a tu casa.</p>
+    <p class="aviso" data-i18n="avisoDemo">Reservas de demostración: no se cobra ni se envía nada real.</p>
+  </section>
+
+  <section id="cotizador" aria-labelledby="cotizador-titulo">
+    <h2 id="cotizador-titulo" data-i18n="cotizador">Cotiza tu entrega</h2>
+    <form id="quote-form">
+      <label for="colonia"><span data-i18n="colonia">Colonia</span>
+        <select id="colonia">
+          <option value="Centro">Centro</option>
+          <option value="Juriquilla">Juriquilla</option>
+          <option value="El Pueblito">El Pueblito</option>
+          <option value="Corregidora">Corregidora</option>
+          <option value="Santa Rosa Jáuregui">Santa Rosa Jáuregui</option>
+        </select>
+      </label>
+      <label for="bolsas"><span data-i18n="bolsas">Bolsas (aprox.)</span>
+        <input type="number" id="bolsas" min="1" max="10" value="3" required>
+      </label>
+      <button type="submit" data-i18n="cotizar">Cotizar</button>
+    </form>
+    <p id="quote-result" role="status"></p>
+  </section>
+
+  <section aria-labelledby="zonas-titulo">
+    <h2 id="zonas-titulo" data-i18n="zonas">Zonas y tarifas</h2>
+    <table>
+      <thead><tr><th>Colonia</th><th>Tarifa</th><th>Tiempo</th></tr></thead>
+      <tbody id="zones-body"></tbody>
+    </table>
+    <p id="horarios"><span data-i18n="horarios">Horarios</span>: <span data-i18n="horarioTexto">Reparto todos los días de 8:00 a 20:00</span></p>
+  </section>
+
+  <section aria-labelledby="reserva-titulo">
+    <h2 id="reserva-titulo" data-i18n="reservar">Reserva tu entrega</h2>
+    <form id="booking-form">
+      <label for="book-colonia"><span data-i18n="colonia">Colonia</span>
+        <select id="book-colonia">
+          <option value="Centro">Centro</option>
+          <option value="Juriquilla">Juriquilla</option>
+          <option value="El Pueblito">El Pueblito</option>
+          <option value="Corregidora">Corregidora</option>
+          <option value="Santa Rosa Jáuregui">Santa Rosa Jáuregui</option>
+        </select>
+      </label>
+      <label for="book-bolsas"><span data-i18n="bolsas">Bolsas (aprox.)</span>
+        <input type="number" id="book-bolsas" min="1" max="10" value="3" required>
+      </label>
+      <label for="referencia"><span data-i18n="referencia">Folio del pedido del mercado (si tienes)</span>
+        <input type="text" id="referencia" maxlength="20" placeholder="MQ-4821">
+      </label>
+      <label for="customer-name"><span data-i18n="nombre">Tu nombre</span>
+        <input type="text" id="customer-name" maxlength="80" autocomplete="name" required>
+      </label>
+      <label for="phone"><span data-i18n="telefono">Teléfono</span>
+        <input type="tel" id="phone" maxlength="15" autocomplete="tel" required>
+      </label>
+      <label for="address"><span data-i18n="direccion">Dirección exacta</span>
+        <input type="text" id="address" maxlength="200" autocomplete="street-address" required>
+      </label>
+      <button type="submit" data-i18n="confirmarReserva">Confirmar reserva demo</button>
+    </form>
+    <p id="booking-status" role="status"></p>
+    <div id="booking-confirmation" class="confirmacion" tabindex="-1" hidden>
+      <h3>Reserva lista</h3>
+      <p id="booking-summary"></p>
+    </div>
+  </section>
+
+  <section id="encuentranos" aria-labelledby="encuentranos-titulo">
+    <h2 id="encuentranos-titulo">Encuéntranos</h2>
+    <p>Teléfono (ficticio): (442) 765 4321</p>
+    <p>Repartimos los pedidos de <a href="https://coque6966.github.io/mercado-en-casa/">Mercado en Casa</a> — Mercado La Canasta, Querétaro.</p>
+  </section>
+
+  <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading" data-i18n="asistente">Pregúntale a QroReparto</h2>
+    <p data-i18n="asistenteTexto">El asistente te dice a qué colonias llegamos, cuánto cuesta y cuánto tarda, y reserva tu entrega demo. Para hablar necesita tu clave gratuita de OpenRouter o de Otari (la pones tú en ⚙ AI model settings).</p>
+    <p class="assistant-note" data-i18n="asistenteNota">Tus mensajes y los datos que lee esta página se envían al proveedor de IA que elijas. Tú confirmas todo lo que no se puede deshacer antes de que pase.</p>
+    <p id="assistant-status" role="status">Conectando el asistente… Si este mensaje se queda, el asistente no pudo cargar. Puedes usar la página directamente.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-i18n="pie">Sitio de demostración para el Open Agentic Web Challenge. Código abierto (MIT). Precios en MXN. Nada de lo que pidas aquí es una entrega real.</p>
+  <p><a href="https://github.com/Coque6966/qro-reparto">Código fuente (GitHub, MIT)</a> · <a href="agent-manifest.json">agent-manifest.json</a> · <a href="qro_reparto.network.json">Red de agentes</a></p>
+</footer>
+</body>
+</html>
