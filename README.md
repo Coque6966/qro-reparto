@@ -31,17 +31,18 @@ and book it here.
   their details in the site's own form; when another site asks, the visitor
   types them in this site's own window — the calling chat only ever gets the
   folio and what was done, never the name, phone or address.
-- An assistant (Spanish by default, full ES | EN switch) that answers zones,
+- An assistant (Spanish by default, partial ES | EN switch (static interface; dynamic messages still Spanish)) that answers zones,
   prices and times, and books the delivery.
 - The page works without the assistant: the quote form and the manual booking
   form keep working if the runtime fails to load.
 
-## How to try it (free)
+## How to try it (free with OpenRouter)
 
 1. Open https://coque6966.github.io/qro-reparto/
 2. Scroll to **Pregúntale a QroReparto**, open **⚙ AI model settings** and press
    **Connect with OpenRouter** (free model `google/gemma-4-31b-it:free`), or
-   paste a free Otari key. The key stays in your browser and is only sent to
+   paste your own OpenRouter, Gemini, Groq or Otari key (Otari may require
+   billing; it is not free). The key stays in your browser and is only sent to
    the provider you choose.
 3. Try:
    - "¿Cuánto cuesta el reparto a Juriquilla para 3 bolsas?"
@@ -73,8 +74,9 @@ with `build_network.mjs` — never edit `qro_reparto.network.json`,
     `https://coque6966.github.io`, via `bridge/book-window.js`: the visitor
     confirms in this site's own window. Never `"*"`.
 - Default router: OpenRouter (`https://openrouter.ai/api/v1`), free model
-  `google/gemma-4-31b-it:free`. Fallback (not yet tested live — needs a free
-  key): Otari `alibaba/qwen3.8-flash`.
+  `google/gemma-4-31b-it:free`. Fallback (not yet tested live — needs your
+  own key; Otari may require billing, it is not free): Otari
+  `alibaba/qwen3.8-flash`.
 - Hosting: GitHub Pages (free), HTTPS; Pages sends
   `Access-Control-Allow-Origin: *` on all responses, so partner calls work.
   (The `_headers` file is only used if the site is ever deployed to Netlify.)
