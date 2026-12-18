@@ -5,12 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QroReparto — Reparto exprés en Querétaro</title>
 <meta name="description" content="Mensajería local en Querétaro. Cotiza tu entrega por colonia y reserva en minutos. Sitio de demostración.">
+<meta name="theme-color" content="#8A3B12">
+<link rel="canonical" href="https://coque6966.github.io/qro-reparto/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QroReparto">
+<meta property="og:title" content="QroReparto — Reparto exprés en Querétaro">
+<meta property="og:description" content="Quote a demo delivery by Querétaro neighborhood and book manually with no AI key. Santa Rosa Jáuregui is not covered yet.">
+<meta property="og:url" content="https://coque6966.github.io/qro-reparto/">
+<meta property="og:locale" content="es_MX">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="module" src="script.js"></script>
 <script type="module" src="site.js"></script>
 </head>
 <body>
+<noscript><p class="noscript-aviso">Esta demo necesita JavaScript para cotizar, reservar y usar el asistente. Reparto ficticio todos los días 8:00–20:00, hora de Querétaro (America/Mexico_City); Santa Rosa Jáuregui no está cubierta. / This demo needs JavaScript to quote, book, and use the assistant.</p></noscript>
 <header class="cabecera">
   <div class="marca">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#8A3B12"/><path d="M20 34l8 8 16-18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -31,14 +42,16 @@
 <main>
   <section class="hero">
     <p class="hero-frase" data-i18n="hero">Cotiza tu entrega por colonia y reserva en minutos. Bicicleta y moto, del mercado a tu casa.</p>
+    <p class="manual-cta"><a class="cta-manual" href="#cotizador" data-i18n="manualCta">Cotizar sin clave de IA</a> <span data-i18n="manualNota">Sin clave puedes cotizar y reservar la entrega demo a mano.</span></p>
     <p class="aviso" data-i18n="avisoDemo">Reservas de demostración: no se cobra ni se envía nada real.</p>
   </section>
 
   <section id="cotizador" aria-labelledby="cotizador-titulo">
     <h2 id="cotizador-titulo" data-i18n="cotizador">Cotiza tu entrega</h2>
+    <p id="preload-status" class="nota" role="status" hidden></p>
     <form id="quote-form">
       <label for="colonia"><span data-i18n="colonia">Colonia</span>
-        <select id="colonia">
+        <select id="colonia" aria-describedby="santa-rosa-aviso">
           <option value="Centro">Centro</option>
           <option value="Juriquilla">Juriquilla</option>
           <option value="El Pueblito">El Pueblito</option>
@@ -51,6 +64,7 @@
       </label>
       <button type="submit" data-i18n="cotizar">Cotizar</button>
     </form>
+    <p id="santa-rosa-aviso" class="alerta" role="status" hidden></p>
     <p id="quote-result" role="status"></p>
   </section>
 
@@ -60,14 +74,15 @@
       <thead><tr><th>Colonia</th><th>Tarifa</th><th>Tiempo</th></tr></thead>
       <tbody id="zones-body"></tbody>
     </table>
-    <p id="horarios"><span data-i18n="horarios">Horarios</span>: <span data-i18n="horarioTexto">Reparto todos los días de 8:00 a 20:00</span></p>
+    <p id="horarios"><span data-i18n="horarios">Horarios</span>: <span data-i18n="horarioTexto">Reparto todos los días de 8:00 a 20:00 (hora de Querétaro, America/Mexico_City)</span></p>
+    <p id="horario-estado" class="horario-estado" role="status"></p>
   </section>
 
   <section aria-labelledby="reserva-titulo">
     <h2 id="reserva-titulo" data-i18n="reservar">Reserva tu entrega</h2>
     <form id="booking-form">
       <label for="book-colonia"><span data-i18n="colonia">Colonia</span>
-        <select id="book-colonia">
+        <select id="book-colonia" aria-describedby="santa-rosa-reserva-aviso">
           <option value="Centro">Centro</option>
           <option value="Juriquilla">Juriquilla</option>
           <option value="El Pueblito">El Pueblito</option>
@@ -92,6 +107,7 @@
       </label>
       <button type="submit" data-i18n="confirmarReserva">Confirmar reserva demo</button>
     </form>
+    <p id="santa-rosa-reserva-aviso" class="alerta" role="status" hidden></p>
     <p id="booking-status" role="status"></p>
     <div id="booking-confirmation" class="confirmacion" tabindex="-1" hidden>
       <h3>Reserva lista</h3>
@@ -102,7 +118,8 @@
   <section id="encuentranos" aria-labelledby="encuentranos-titulo">
     <h2 id="encuentranos-titulo">Encuéntranos</h2>
     <p>Teléfono (ficticio): (442) 765 4321</p>
-    <p>Repartimos los pedidos de <a href="https://coque6966.github.io/mercado-en-casa/">Mercado en Casa</a> — Mercado La Canasta, Querétaro.</p>
+    <p class="nota" data-i18n="datosFicticios">Datos ficticios de demostración: teléfono, zonas, tarifas y tiempos no son reales.</p>
+    <p>Repartimos los pedidos de <a class="partner-link" href="https://coque6966.github.io/mercado-en-casa/">Mercado en Casa</a> — Mercado La Canasta, Querétaro.</p>
   </section>
 
   <section id="assistant" class="assistant" aria-labelledby="assistant-heading">

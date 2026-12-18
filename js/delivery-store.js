@@ -11,8 +11,32 @@ import { REPARTO, HORARIO_REPARTO, ZONAS } from "./delivery-data.js";
 export class DeliveryStore {
   static fixedNow = null;
 
+  static TIME_ZONE = "America/Mexico_City";
+
   static now() {
     return DeliveryStore.fixedNow === null ? new Date() : new Date(DeliveryStore.fixedNow);
+  }
+
+  // Hora de pared en Querétaro (America/Mexico_City), no la del visitante.
+  // Con fixedNow de tests esa hora ya es la de pared.
+  static localParts(now = DeliveryStore.now()) {
+    if (typeof DeliveryStore.fixedNow === "string" && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(DeliveryStore.fixedNow)) {
+      const m = DeliveryStore.fixedNow.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (m) {
+        const utc = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]));
+        return { year: +m[1], month: +m[2], day: +m[3], weekday: utc.getUTCDay(), hour: +m[4], minute: +m[5] };
+      }
+    }
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: DeliveryStore.TIME_ZONE, weekday: "short", year: "numeric", month: "2-digit",
+      day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(now);
+    const get = (type) => parts.find((p) => p.type === type)?.value;
+    const weekdays = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return {
+      year: Number(get("year")), month: Number(get("month")), day: Number(get("day")),
+      weekday: weekdays[get("weekday")], hour: Number(get("hour")) % 24, minute: Number(get("minute")),
+    };
   }
 
   static money(n) {
@@ -92,18 +116,25 @@ export class DeliveryStore {
 
   static today() {
     const now = DeliveryStore.now();
+    const local = DeliveryStore.localParts(now);
     const pad = (n) => String(n).padStart(2, "0");
+    const fixed = typeof DeliveryStore.fixedNow === "string" && !/[zZ]|[+-]\d{2}:?\d{2}$/.test(DeliveryStore.fixedNow);
     return {
-      date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
-      day: new Intl.DateTimeFormat("es-MX", { weekday: "long", month: "short", day: "numeric", year: "numeric" }).format(now),
-      time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+      date: `${local.year}-${pad(local.month)}-${pad(local.day)}`,
+      day: new Intl.DateTimeFormat("es-MX", {
+        weekday: "long", month: "short", day: "numeric", year: "numeric",
+        timeZone: fixed ? "UTC" : DeliveryStore.TIME_ZONE,
+      }).format(fixed ? new Date(Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute)) : now),
+      time: `${pad(local.hour)}:${pad(local.minute)}`,
+      timeZone: DeliveryStore.TIME_ZONE,
     };
   }
 
   static openNow(now = DeliveryStore.now()) {
-    const hora = now.getHours() + now.getMinutes() / 60;
+    const local = DeliveryStore.localParts(now);
+    const hora = local.hour + local.minute / 60;
     if (hora >= HORARIO_REPARTO.abre && hora < HORARIO_REPARTO.cierra) return { abierto: true };
-    return { abierto: false, motivo: "El reparto es de 8:00 a 20:00." };
+    return { abierto: false, motivo: "El reparto es de 8:00 a 20:00 (hora de Querétaro, America/Mexico_City). Fuera de horario puedes cotizar la demo." };
   }
 
   constructor() {
@@ -121,7 +152,7 @@ export class DeliveryStore {
       reparto: {
         nombre: REPARTO.nombre,
         telefono: REPARTO.telefono,
-        horarios: "Todos los días de 8:00 a 20:00",
+        horarios: "Todos los días de 8:00 a 20:00 (America/Mexico_City)",
         mercado: { nombre: REPARTO.mercado.nombre, url: REPARTO.mercado.url },
       },
       zonas: ZONAS.map((z) => DeliveryStore.zoneState(z)),
@@ -136,7 +167,7 @@ export class DeliveryStore {
       reparto: {
         nombre: REPARTO.nombre,
         telefono: REPARTO.telefono,
-        horarios: "Todos los días de 8:00 a 20:00",
+        horarios: "Todos los días de 8:00 a 20:00 (America/Mexico_City)",
         mercado: { nombre: REPARTO.mercado.nombre, url: REPARTO.mercado.url },
       },
       zonas: ZONAS.map((z) => DeliveryStore.zoneState(z)),
@@ -148,9 +179,10 @@ export class DeliveryStore {
   static arrivalWindow(tiempoMin, tiempoMax, now = DeliveryStore.now()) {
     if (!DeliveryStore.openNow(now).abierto) return { llegaEntre: null, llegaEntreTexto: null };
     const pad = (n) => String(n).padStart(2, "0");
+    const local = DeliveryStore.localParts(now);
     const hora = (minutos) => {
-      const d = new Date(now.getTime() + minutos * 60000);
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const total = (local.hour * 60 + local.minute + minutos) % (24 * 60);
+      return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
     };
     return { llegaEntre: [hora(tiempoMin), hora(tiempoMax)], llegaEntreTexto: `${hora(tiempoMin)}–${hora(tiempoMax)}` };
   }
@@ -190,7 +222,7 @@ export class DeliveryStore {
       llegaEntre: llegada.llegaEntre,
       llegaEntreTexto: llegada.llegaEntreTexto,
       notaHorario: llegada.llegaEntreTexto === null
-        ? "Fuera del horario de reparto (8:00–20:00): esta cotización vale para hoy dentro del horario."
+        ? "Fuera del horario de reparto (8:00–20:00, hora de Querétaro, America/Mexico_City): esta cotización demo vale dentro del horario."
         : null,
       comparacion: {
         domicilio: {
